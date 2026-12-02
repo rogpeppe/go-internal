@@ -8,7 +8,7 @@ creating scripts in a directory.
 
 To invoke the tests, call testscript.Run. For example:
 
-	func TestFoo(t *testing.T) {
+	func TestScripts(t *testing.T) {
 		testscript.Run(t, testscript.Params{
 			Dir: "testdata",
 		})
@@ -17,22 +17,30 @@ To invoke the tests, call testscript.Run. For example:
 A testscript directory holds test scripts with extension txtar or txt run during 'go test'.
 Each script defines a subtest; the exact set of allowable commands in a
 script are defined by the parameters passed to the Run function.
-To run a specific script foo.txtar or foo.txt, run
+For example, to run only testdata/greeting.txt from TestScripts, use
 
-	go test cmd/go -run=TestName/^foo$
+	go test -run='^TestScripts$/^greeting$'
 
-where TestName is the name of the test that Run is called from.
-
-To define an executable command (or several) that can be run as part of the script,
-call Main with the functions that implement the command's functionality.
-The command functions will be called in a separate process, so are
-free to mutate global variables without polluting the top level test binary.
+To test a Go command, put TestScripts and TestMain in a _test.go file in
+the command's own package main. Here TestMain registers the command's main function
+under its executable name, greet.
 
 	func TestMain(m *testing.M) {
-		testscript.Main(m, map[string] func() {
-			"testscript": testscriptMain,
+		testscript.Main(m, map[string]func(){
+			"greet": main,
 		})
 	}
+
+For example, if the command greets its argument, testdata/greeting.txt can
+exercise it.
+
+	exec greet Ada
+	stdout '^Hello, Ada!$'
+
+Running go test builds the command code into the test binary. Each invocation
+of greet runs that code in a separate process, so the script picks up changes
+to the command without a separate build or install step. The standalone
+testscript tool looks up external commands on PATH.
 
 In general script files should have short names: a few words, not whole sentences.
 The first word should be the general category of behavior being tested,
@@ -70,7 +78,7 @@ systems, ".exe" on Windows.
 The script's supporting files are unpacked relative to $WORK
 and then the script begins execution in that
 directory as well. Thus the example above runs in $WORK
-with $WORK/hello.txtar containing the listed contents.
+with $WORK/hello.text containing the listed contents.
 
 The lines at the top of the script are a sequence of commands to be
 executed by a small script engine in the testscript package (not the system
