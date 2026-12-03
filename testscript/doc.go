@@ -65,7 +65,10 @@ Scripts also have access to these other environment variables:
 	$=$
 
 The environment variable $exe (lowercase) is an empty string on most
-systems, ".exe" on Windows.
+systems, ".exe" on Windows. Additional variables can be set with [Env.Setenv]
+in the Setup function of [Params]. For Go tool tests,
+[github.com/rogpeppe/go-internal/gotooltest.Setup] sets $GOOS and $GOARCH to
+the operating system and architecture of the running test binary.
 
 The script's supporting files are unpacked relative to $WORK
 and then the script begins execution in that
@@ -140,8 +143,9 @@ The predefined commands are:
     the failure prints a diff.)
 
   - [!] cmpenv file1 file2
-    Like cmp, but environment variables in file2 are substituted before the
-    comparison. For example, $GOOS is replaced by the target GOOS.
+    Like cmp, but expands environment variables in file2 using the script's
+    environment. For example, $WORK expands to the script's work directory.
+    Unset variables expand to an empty string.
 
   - cp src... dst
     Copy the listed files to the target file or existing directory.
