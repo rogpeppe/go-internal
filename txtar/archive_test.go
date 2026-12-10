@@ -51,6 +51,18 @@ hello world`,
 			},
 		},
 	},
+	// "-- --" starts with "-- " and ends with " --" but is too short to be
+	// a file marker.
+	{
+		name: "shortMarker",
+		text: "-- --\n-- --\r\n-- f --\nx\n-- --",
+		parsed: &Archive{
+			Comment: []byte("-- --\n-- --\r\n"),
+			Files: []File{
+				{"f", []byte("x\n-- --\n")},
+			},
+		},
+	},
 }
 
 func Test(t *testing.T) {
